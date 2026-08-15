@@ -3,6 +3,7 @@ let currentPage = 1;
 let selectedCategory = "Tất cả";
 let searchQuery = "";
 let hlsInstance = null;
+let isAdBlockActive = false;
 
 // DOM Elements
 const videoGrid = document.getElementById("videoGrid");
@@ -12,8 +13,10 @@ const searchInput = document.getElementById("searchInput");
 
 const videoModal = document.getElementById("videoModal");
 const videoElement = document.getElementById("hlsPlayer");
+const adblockOverlay = document.getElementById("adblockOverlay");
 
-function init() {
+async function init() {
+  await detectAdBlock();
   renderTagCloud();
   render();
 
@@ -22,6 +25,67 @@ function init() {
     currentPage = 1;
     render();
   });
+}
+
+// 0. KHAI BÁO KIỂM TRA ADBLOCK ĐA TẦNG (MẠNH NHẤT)
+async function detectAdBlock() {
+  return new Promise((resolve) => {
+    // Phương pháp 1: Thử fetch đường dẫn script quảng cáo phổ biến của Google
+    const googleAdUrl = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js';
+    
+    fetch(new Request(googleAdUrl, { method: 'HEAD', mode: 'no-cors' }))
+      .then((response) => {
+        // Phương pháp 2: Tiếp tục tạo phần tử bẫy DOM phụ trợ
+        checkBaitElement();
+      })
+      .catch((err) => {
+        // Nếu bị chặn network (ERR_BLOCKED_BY_CLIENT) -> Chắc chắn đang bật AdBlock
+        triggerAdBlockWarning();
+        resolve();
+      });
+
+    function checkBaitElement() {
+      const bait = document.createElement('div');
+      bait.className = 'adsbygoogle ad-zone ad-unit ad-wrapper banner-ad';
+      bait.style.cssText = 'width: 1px !important; height: 1px !important; position: absolute !important; left: -9999px !important; top: -9999px !important;';
+      document.body.appendChild(bait);
+
+      setTimeout(() => {
+        if (
+          window.getComputedStyle(bait).display === 'none' ||
+          window.getComputedStyle(bait).visibility === 'hidden' ||
+          bait.offsetParent === null ||
+          bait.offsetHeight === 0
+        ) {
+          triggerAdBlockWarning();
+        } else {
+          hideAdBlockWarning();
+        }
+        bait.remove();
+        resolve();
+      }, 150);
+    }
+  });
+}
+
+function triggerAdBlockWarning() {
+  isAdBlockActive = true;
+  if (adblockOverlay) {
+    adblockOverlay.style.display = "flex";
+    document.body.style.overflow = "hidden"; // Khóa cuộn trang
+  }
+}
+
+function hideAdBlockWarning() {
+  isAdBlockActive = false;
+  if (adblockOverlay) {
+    adblockOverlay.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+}
+
+function checkAdBlockAndReload() {
+  window.location.reload();
 }
 
 // 1. Render Tag Cloud Thể loại
@@ -86,15 +150,20 @@ function renderVideos(videos) {
   }).join('');
 }
 
-// 4. Mở Popup Xem Video & Xử lý Nút Kiếm Tiền
+// 4. Mở Popup Xem Video (Bị khóa hoàn toàn nếu AdBlock bật)
 function openPlayer(videoId) {
+  // Bật màn hình cảnh báo nếu AdBlock hoạt động
+  if (isAdBlockActive) {
+    triggerAdBlockWarning();
+    return;
+  }
+
   const video = videoData.find(v => v.id === videoId);
   if (!video) return;
 
   document.getElementById("modalTitle").textContent = video.title;
   document.getElementById("modalDesc").textContent = video.description;
 
-  // Gán LINK KIẾM TIỀN vào nút Tải về (luôn mở tab mới)
   const downloadBtn = document.getElementById("modalDownloadBtn");
   const downloadTarget = video.downloadUrl || "#";
   downloadBtn.href = downloadTarget;
@@ -106,7 +175,6 @@ function openPlayer(videoId) {
 
   const isHls = video.videoUrl.includes('.m3u8');
 
-  // Phát video trực tiếp (dùng videoUrl)
   if (isHls) {
     if (Hls.isSupported()) {
       hlsInstance = new Hls();
