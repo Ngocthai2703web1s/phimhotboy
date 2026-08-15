@@ -1,31 +1,13 @@
 <!DOCTYPE html>
 <html lang="vi" prefix="og: https://ogp.me/ns#">
 <head>
-  <!-- Basic Meta -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Video Hub - Nền Tảng Chia Sẻ Video & Stream HLS</title>
-  <meta name="description" content="Nền tảng chia sẻ video trực tuyến đa dạng thể loại, hỗ trợ phát trực tiếp file MP4 và HLS (.m3u8).">
-  <meta name="keywords" content="chia sẻ video, xem phim, stream m3u8, video hls, video mp4">
+  <meta name="description" content="Nền tảng chia sẻ video trực tuyến đa dạng thể loại.">
   <meta name="robots" content="index, follow">
-  <link rel="canonical" href="https://example.com/">
 
-  <!-- Favicon Configuration -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%232563eb'/><polygon points='38,30 75,50 38,70' fill='white'/></svg>">
-
-  <!-- Security Headers (Cập nhật cho phép script bẫy quảng cáo) -->
-  <meta http-equiv="Content-Security-Policy" content="
-    default-src 'self';
-    script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://pagead2.googlesyndication.com;
-    style-src 'self' 'unsafe-inline';
-    img-src 'self' data: https: http:;
-    media-src 'self' https: http: blob:;
-    connect-src 'self' https: http: blob: https://pagead2.googlesyndication.com;
-    object-src 'none';
-    base-uri 'self';
-  ">
-  <meta http-equiv="X-Content-Type-Options" content="nosniff">
-  <meta name="referrer" content="strict-origin-when-cross-origin">
 
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
@@ -50,6 +32,9 @@
     <div id="pagination" class="pagination"></div>
   </main>
 
+  <!-- Bẫy HTML dành riêng cho uBlock Origin & EasyList -->
+  <div class="ad-zone ad-space adunit ad-slot google-auto-placed adsbygoogle" id="ublock-trap-element" style="height:1px; width:1px; position:absolute; left:-9999px;"></div>
+
   <!-- Modal Trình phát Video Popup -->
   <div id="videoModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-content">
@@ -60,7 +45,6 @@
       <h2 id="modalTitle"></h2>
       <p id="modalDesc"></p>
 
-      <!-- Nút Kiếm Tiền (Tải Video) -->
       <div class="modal-actions">
         <a id="modalDownloadBtn" href="#" target="_blank" rel="noopener noreferrer" class="download-btn">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -78,14 +62,19 @@
   <div id="adblockOverlay" class="adblock-overlay">
     <div class="adblock-box">
       <div class="adblock-icon">🛡️</div>
-      <h2>Phát hiện Trình chặn Quảng cáo (AdBlock)</h2>
-      <p>Trang web cần doanh thu từ quảng cáo để duy trì hệ thống server và chia sẻ video miễn phí.</p>
-      <p>Vui lòng <strong>tắt trình chặn quảng cáo</strong> trên trình duyệt của bạn cho trang này để tiếp tục xem phim.</p>
+      <h2>Phát hiện Trình chặn Quảng cáo (AdBlock / uBlock)</h2>
+      <p>Hệ thống phát hiện bạn đang bật <strong>uBlock Origin, AdBlock</strong> hoặc tính năng chặn quảng cáo của trình duyệt.</p>
+      <p>Vui lòng <strong>tắt hoặc tạm dừng trình chặn quảng cáo</strong> cho trang web này để tiếp tục xem video.</p>
       <button onclick="checkAdBlockAndReload()" class="reload-btn">Tôi đã tắt AdBlock, Tải lại trang</button>
     </div>
   </div>
+  <!-- Thẻ bẫy tĩnh dành cho uBlock ở mức Cơ bản & Tối ưu -->
+    <div id="ads-banner-wrapper" class="adsbygoogle ad-slot ad-zone banner-ad" style="position: absolute; left: -9999px; top: -9999px; width: 1px; height: 1px;">
+      <img id="ads-pixel-trap" src="https://pagead2.googlesyndication.com/pagead/images/1x1.gif" alt="ad-trap" />
+    </div>
 
   <script src="data.js"></script>
+  <script src="ads.js"></script> <!-- Bắt buộc phải có file này -->
   <script src="main.js"></script>
 </body>
 </html>
