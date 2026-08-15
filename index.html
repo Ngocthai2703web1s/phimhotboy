@@ -11,33 +11,21 @@
   <link rel="canonical" href="https://example.com/">
 
   <!-- Favicon Configuration -->
-  <!-- Sử dụng Favicon SVG dạng nhúng trực tiếp (hoạt động ngay không cần file ảnh rời) -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%232563eb'/><polygon points='38,30 75,50 38,70' fill='white'/></svg>">
-  <!-- Nếu bạn có tệp favicon.ico hoặc favicon.png riêng, có thể thay thế bằng dòng dưới: -->
-  <!-- <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png"> -->
-  <!-- <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"> -->
 
-  <!-- Security Headers -->
+  <!-- Security Headers (Cập nhật cho phép script bẫy quảng cáo) -->
   <meta http-equiv="Content-Security-Policy" content="
     default-src 'self';
-    script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net;
+    script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://pagead2.googlesyndication.com;
     style-src 'self' 'unsafe-inline';
     img-src 'self' data: https: http:;
     media-src 'self' https: http: blob:;
-    connect-src 'self' https: http: blob:;
+    connect-src 'self' https: http: blob: https://pagead2.googlesyndication.com;
     object-src 'none';
     base-uri 'self';
   ">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-
-  <!-- Social SEO Meta -->
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://example.com/">
-  <meta property="og:title" content="Video Hub - Nền Tảng Chia Sẻ Video">
-  <meta property="og:description" content="Trang web chia sẻ video đa dạng chủ đề, phát video HLS và MP4 mượt mà.">
-  <meta property="og:image" content="https://images.unsplash.com/photo-1534447677768-be436bb09401?w=1200&h=630&fit=crop">
-  <meta name="twitter:card" content="summary_large_image">
 
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
@@ -83,6 +71,17 @@
           Tải Video (Link Tải Nhanh)
         </a>
       </div>
+    </div>
+  </div>
+
+  <!-- Overlay Yêu Cầu Tắt Chặn Quảng Cáo -->
+  <div id="adblockOverlay" class="adblock-overlay">
+    <div class="adblock-box">
+      <div class="adblock-icon">🛡️</div>
+      <h2>Phát hiện Trình chặn Quảng cáo (AdBlock)</h2>
+      <p>Trang web cần doanh thu từ quảng cáo để duy trì hệ thống server và chia sẻ video miễn phí.</p>
+      <p>Vui lòng <strong>tắt trình chặn quảng cáo</strong> trên trình duyệt của bạn cho trang này để tiếp tục xem phim.</p>
+      <button onclick="checkAdBlockAndReload()" class="reload-btn">Tôi đã tắt AdBlock, Tải lại trang</button>
     </div>
   </div>
 
