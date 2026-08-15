@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi" prefix="og: https://ogp.me/ns#">
 <head>
+  <!-- Basic Meta -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Video Hub - Nền Tảng Chia Sẻ Video & Stream HLS</title>
@@ -8,6 +9,13 @@
   <meta name="keywords" content="chia sẻ video, xem phim, stream m3u8, video hls, video mp4">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://example.com/">
+
+  <!-- Favicon Configuration -->
+  <!-- Sử dụng Favicon SVG dạng nhúng trực tiếp (hoạt động ngay không cần file ảnh rời) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%232563eb'/><polygon points='38,30 75,50 38,70' fill='white'/></svg>">
+  <!-- Nếu bạn có tệp favicon.ico hoặc favicon.png riêng, có thể thay thế bằng dòng dưới: -->
+  <!-- <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png"> -->
+  <!-- <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"> -->
 
   <!-- Security Headers -->
   <meta http-equiv="Content-Security-Policy" content="
@@ -64,7 +72,7 @@
       <h2 id="modalTitle"></h2>
       <p id="modalDesc"></p>
 
-      <!-- Nút Kiếm Tiền (Tải Video Chất Lượng Cao) -->
+      <!-- Nút Kiếm Tiền (Tải Video) -->
       <div class="modal-actions">
         <a id="modalDownloadBtn" href="#" target="_blank" rel="noopener noreferrer" class="download-btn">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
