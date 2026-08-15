@@ -16,7 +16,9 @@ const videoElement = document.getElementById("hlsPlayer");
 const adblockOverlay = document.getElementById("adblockOverlay");
 
 async function init() {
-  await detectAdBlock();
+  // Thực thi kiểm tra AdBlock / uBlock đa tầng cho mọi cấu hình
+  await runAntiAdBlockCheck();
+
   renderTagCloud();
   render();
 
@@ -27,60 +29,69 @@ async function init() {
   });
 }
 
-// 0. KHAI BÁO KIỂM TRA ADBLOCK ĐA TẦNG (MẠNH NHẤT)
-async function detectAdBlock() {
-  return new Promise((resolve) => {
-    // Phương pháp 1: Thử fetch đường dẫn script quảng cáo phổ biến của Google
-    const googleAdUrl = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js';
-    
-    fetch(new Request(googleAdUrl, { method: 'HEAD', mode: 'no-cors' }))
-      .then((response) => {
-        // Phương pháp 2: Tiếp tục tạo phần tử bẫy DOM phụ trợ
-        checkBaitElement();
-      })
-      .catch((err) => {
-        // Nếu bị chặn network (ERR_BLOCKED_BY_CLIENT) -> Chắc chắn đang bật AdBlock
-        triggerAdBlockWarning();
-        resolve();
-      });
+// =========================================================================
+// THUẬT TOÁN ANTI UBLOCK ORIGIN ĐA TẦNG (CƠ BẢN -> TỐI ƯU -> TỐI ĐA)
+// =========================================================================
+async function runAntiAdBlockCheck() {
+  // Lớp 1: Kiểm tra nạp file ads.js local
+  if (window.__ADS_LOADED_SUCCESSFULLY__ !== 8888) {
+    triggerAdBlockWarning();
+    return;
+  }
 
-    function checkBaitElement() {
-      const bait = document.createElement('div');
-      bait.className = 'adsbygoogle ad-zone ad-unit ad-wrapper banner-ad';
-      bait.style.cssText = 'width: 1px !important; height: 1px !important; position: absolute !important; left: -9999px !important; top: -9999px !important;';
-      document.body.appendChild(bait);
+  // Lớp 2: Kiểm tra Thẻ Bẫy DOM Tĩnh (Dành cho uBlock Mức Cơ Bản & Tối Ưu)
+  const trapWrapper = document.getElementById('ads-banner-wrapper');
+  if (trapWrapper) {
+    const style = window.getComputedStyle(trapWrapper);
+    const isCssBlocked = 
+      style.getPropertyValue('display') === 'none' ||
+      style.getPropertyValue('visibility') === 'hidden' ||
+      style.getPropertyValue('opacity') === '0' ||
+      trapWrapper.offsetHeight === 0;
 
-      setTimeout(() => {
-        if (
-          window.getComputedStyle(bait).display === 'none' ||
-          window.getComputedStyle(bait).visibility === 'hidden' ||
-          bait.offsetParent === null ||
-          bait.offsetHeight === 0
-        ) {
-          triggerAdBlockWarning();
-        } else {
-          hideAdBlockWarning();
-        }
-        bait.remove();
-        resolve();
-      }, 150);
+    if (isCssBlocked) {
+      triggerAdBlockWarning();
+      return;
     }
-  });
+  }
+
+  // Lớp 3: Kiểm tra Bẫy Pixel Ảnh (Bắt các bộ lọc Network Filter của uBlock)
+  const trapImg = document.getElementById('ads-pixel-trap');
+  if (trapImg) {
+    if (trapImg.complete && trapImg.naturalWidth === 0) {
+      triggerAdBlockWarning();
+      return;
+    }
+  }
+
+  // Lớp 4: Fetch kiểm tra mạng dự phòng
+  try {
+    await fetch('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js', {
+      method: 'HEAD',
+      mode: 'no-cors',
+      cache: 'no-cache'
+    });
+    hideAdBlockWarning();
+  } catch (error) {
+    triggerAdBlockWarning();
+  }
 }
 
 function triggerAdBlockWarning() {
   isAdBlockActive = true;
   if (adblockOverlay) {
     adblockOverlay.style.display = "flex";
-    document.body.style.overflow = "hidden"; // Khóa cuộn trang
+    document.body.style.overflow = "hidden"; // Khóa cuộn trang khi bị chặn
   }
 }
 
 function hideAdBlockWarning() {
-  isAdBlockActive = false;
-  if (adblockOverlay) {
-    adblockOverlay.style.display = "none";
-    document.body.style.overflow = "auto";
+  if (window.__ADS_LOADED_SUCCESSFULLY__ === 8888) {
+    isAdBlockActive = false;
+    if (adblockOverlay) {
+      adblockOverlay.style.display = "none";
+      document.body.style.overflow = "auto";
+    }
   }
 }
 
@@ -88,7 +99,7 @@ function checkAdBlockAndReload() {
   window.location.reload();
 }
 
-// 1. Render Tag Cloud Thể loại
+// 1. Render Danh mục Thể loại
 function renderTagCloud() {
   const categorySet = new Set();
   videoData.forEach(video => {
@@ -105,7 +116,7 @@ function renderTagCloud() {
   `).join('');
 }
 
-// 2. Lọc danh sách video
+// 2. Lọc danh sách video theo Tìm kiếm và Thể loại
 function getFilteredVideos() {
   return videoData.filter(video => {
     const matchCategory = selectedCategory === "Tất cả" || 
@@ -150,10 +161,11 @@ function renderVideos(videos) {
   }).join('');
 }
 
-// 4. Mở Popup Xem Video (Bị khóa hoàn toàn nếu AdBlock bật)
-function openPlayer(videoId) {
-  // Bật màn hình cảnh báo nếu AdBlock hoạt động
-  if (isAdBlockActive) {
+// 4. Trình phát Video Modal (Kiểm tra AdBlock trước khi phát)
+async function openPlayer(videoId) {
+  await runAntiAdBlockCheck();
+
+  if (isAdBlockActive || window.__ADS_LOADED_SUCCESSFULLY__ !== 8888) {
     triggerAdBlockWarning();
     return;
   }
