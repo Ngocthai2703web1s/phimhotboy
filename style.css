@@ -79,8 +79,14 @@ body {
   gap: 16px; 
 }
 
-@media (max-width: 1200px) { .video-grid { grid-template-columns: repeat(4, 1fr); } }
-@media (max-width: 900px) { .video-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 1200px) { 
+  .video-grid { grid-template-columns: repeat(4, 1fr); } 
+}
+
+@media (max-width: 900px) { 
+  .video-grid { grid-template-columns: repeat(3, 1fr); } 
+}
+
 @media (max-width: 600px) { 
   .video-grid { grid-template-columns: repeat(2, 1fr); } 
   .header { flex-direction: column; gap: 10px; text-align: center; }
@@ -137,11 +143,14 @@ body {
   line-height: 1.3; 
   display: -webkit-box; 
   -webkit-line-clamp: 2; 
+  line-clamp: 2; 
   -webkit-box-orient: vertical; 
   overflow: hidden; 
 }
 
-.video-title:hover { color: #2563eb; }
+.video-title:hover { 
+  color: #2563eb; 
+}
 
 .video-desc { 
   font-size: 0.8rem; 
@@ -149,6 +158,7 @@ body {
   margin-bottom: 10px; 
   display: -webkit-box; 
   -webkit-line-clamp: 2; 
+  line-clamp: 2; 
   -webkit-box-orient: vertical; 
   overflow: hidden; 
 }
@@ -169,7 +179,9 @@ body {
   cursor: pointer; 
 }
 
-.video-tag:hover { background: #cbd5e1; }
+.video-tag:hover { 
+  background: #cbd5e1; 
+}
 
 /* Phân trang */
 .pagination { 
@@ -224,11 +236,13 @@ body {
   font-weight: bold; 
   cursor: pointer; 
   color: #aaa; 
-  background: none;
-  border: none;
+  background: none; 
+  border: none; 
 }
 
-.close-btn:hover { color: #000; }
+.close-btn:hover { 
+  color: #000; 
+}
 
 .player-wrapper { 
   width: 100%; 
@@ -268,5 +282,10 @@ body {
   box-shadow: 0 2px 4px rgba(22, 163, 74, 0.2); 
 }
 
-.download-btn:hover { background-color: #15803d; }
-.download-btn svg { display: block; }
+.download-btn:hover { 
+  background-color: #15803d; 
+}
+
+.download-btn svg { 
+  display: block; 
+}

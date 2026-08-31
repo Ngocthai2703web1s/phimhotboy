@@ -16,11 +16,11 @@ const videoData = [
   },
   {
     id: "v-02",
-    title: "Phim Hoạt Hình 3D Big Buck Bunny",
+    title: "niccolo-neri",
     description: "Bộ phim hoạt hình chất lượng cao mã nguồn mở.",
-    thumbnail: "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=500&q=80",
-    videoUrl: "https://archive.org/download/BigBuckBunny_124/Content/big_buck_bunny_720p_surround.mp4",
-    downloadUrl: "https://link-kiem-tien.com/download-bunny-3d", // Link rút gọn kiếm tiền
+    thumbnail: "https://fxggxt.com/wp-content/uploads/2021/07/niccolo-neri.jpg",
+    videoUrl: "https://archive.org/download/27ih-0k-8oq-2.-alv-nw-8p-f-5v/_27ih0k8oq2.AlvNw8pF5v.mp4",
+    downloadUrl: "https://link2m.com/32cNJGf",
     categories: ["Hoạt hình", "3D", "Giải trí"]
   },
   {
