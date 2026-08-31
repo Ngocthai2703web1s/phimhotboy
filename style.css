@@ -10,6 +10,7 @@ body {
   color: #333; 
 }
 
+/* Header */
 .header { 
   background: #1e293b; 
   color: #fff; 
@@ -71,21 +72,19 @@ body {
   font-weight: bold; 
 }
 
-/* Grid 5 cột */
+/* Video Grid Responsive */
 .video-grid { 
   display: grid; 
   grid-template-columns: repeat(5, 1fr); 
   gap: 16px; 
 }
 
-@media (max-width: 1200px) { 
-  .video-grid { grid-template-columns: repeat(4, 1fr); } 
-}
-@media (max-width: 900px) { 
-  .video-grid { grid-template-columns: repeat(3, 1fr); } 
-}
+@media (max-width: 1200px) { .video-grid { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 900px) { .video-grid { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 600px) { 
   .video-grid { grid-template-columns: repeat(2, 1fr); } 
+  .header { flex-direction: column; gap: 10px; text-align: center; }
+  .search-box input { width: 100%; }
 }
 
 .video-card { 
@@ -120,13 +119,8 @@ body {
   border-radius: 4px; 
 }
 
-.badge-hls { 
-  background-color: #e11d48; 
-}
-
-.badge-mp4 { 
-  background-color: #059669; 
-}
+.badge-hls { background-color: #e11d48; }
+.badge-mp4 { background-color: #059669; }
 
 .video-info { 
   padding: 10px; 
@@ -143,14 +137,11 @@ body {
   line-height: 1.3; 
   display: -webkit-box; 
   -webkit-line-clamp: 2; 
-  line-clamp: 2; 
   -webkit-box-orient: vertical; 
   overflow: hidden; 
 }
 
-.video-title:hover { 
-  color: #2563eb; 
-}
+.video-title:hover { color: #2563eb; }
 
 .video-desc { 
   font-size: 0.8rem; 
@@ -158,7 +149,6 @@ body {
   margin-bottom: 10px; 
   display: -webkit-box; 
   -webkit-line-clamp: 2; 
-  line-clamp: 2; 
   -webkit-box-orient: vertical; 
   overflow: hidden; 
 }
@@ -179,9 +169,7 @@ body {
   cursor: pointer; 
 }
 
-.video-tag:hover { 
-  background: #cbd5e1; 
-}
+.video-tag:hover { background: #cbd5e1; }
 
 /* Phân trang */
 .pagination { 
@@ -236,11 +224,11 @@ body {
   font-weight: bold; 
   cursor: pointer; 
   color: #aaa; 
+  background: none;
+  border: none;
 }
 
-.close-btn:hover { 
-  color: #000; 
-}
+.close-btn:hover { color: #000; }
 
 .player-wrapper { 
   width: 100%; 
@@ -256,7 +244,7 @@ body {
   display: block; 
 }
 
-/* Nút Tải Kiếm Tiền Nổi Bật */
+/* Nút Tải Kiếm Tiền */
 .modal-actions { 
   margin-top: 15px; 
   padding-top: 12px; 
@@ -280,78 +268,5 @@ body {
   box-shadow: 0 2px 4px rgba(22, 163, 74, 0.2); 
 }
 
-.download-btn:hover { 
-  background-color: #15803d; 
-}
-
-.download-btn svg { 
-  display: block; 
-}
-
-/* --- KHU VỰC CẢNH BÁO ADBLOCK --- */
-.adblock-overlay {
-  display: none;
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background: rgba(15, 23, 42, 0.95);
-  backdrop-filter: blur(8px);
-  z-index: 99999;
-  justify-content: center;
-  align-items: center;
-  padding: 20px;
-}
-
-.adblock-box {
-  background: #ffffff;
-  padding: 30px 25px;
-  border-radius: 12px;
-  max-width: 480px;
-  width: 100%;
-  text-align: center;
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
-  animation: modalBounce 0.3s ease;
-}
-
-@keyframes modalBounce {
-  from { transform: scale(0.9); opacity: 0; }
-  to { transform: scale(1); opacity: 1; }
-}
-
-.adblock-icon {
-  font-size: 50px;
-  margin-bottom: 12px;
-}
-
-.adblock-box h2 {
-  color: #dc2626;
-  font-size: 1.35rem;
-  margin-bottom: 12px;
-}
-
-.adblock-box p {
-  color: #475569;
-  font-size: 0.92rem;
-  line-height: 1.5;
-  margin-bottom: 12px;
-}
-
-.reload-btn {
-  background-color: #2563eb;
-  color: #ffffff;
-  border: none;
-  padding: 12px 20px;
-  font-size: 0.95rem;
-  font-weight: bold;
-  border-radius: 6px;
-  cursor: pointer;
-  width: 100%;
-  margin-top: 10px;
-  transition: background-color 0.2s ease;
-}
-
-.reload-btn:hover {
-  background-color: #1d4ed8;
-}
+.download-btn:hover { background-color: #15803d; }
+.download-btn svg { display: block; }

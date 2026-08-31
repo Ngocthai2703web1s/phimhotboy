@@ -3,7 +3,6 @@ let currentPage = 1;
 let selectedCategory = "Tất cả";
 let searchQuery = "";
 let hlsInstance = null;
-let isAdBlockActive = false;
 
 // DOM Elements
 const videoGrid = document.getElementById("videoGrid");
@@ -13,93 +12,27 @@ const searchInput = document.getElementById("searchInput");
 
 const videoModal = document.getElementById("videoModal");
 const videoElement = document.getElementById("hlsPlayer");
-const adblockOverlay = document.getElementById("adblockOverlay");
+const closeModalBtn = document.getElementById("closeModalBtn");
 
-async function init() {
-  // Thực thi kiểm tra AdBlock / uBlock đa tầng cho mọi cấu hình
-  await runAntiAdBlockCheck();
-
+function init() {
   renderTagCloud();
   render();
 
+  // Sự kiện tìm kiếm
   searchInput.addEventListener("input", (e) => {
     searchQuery = e.target.value.toLowerCase().trim();
     currentPage = 1;
     render();
   });
+
+  // Sự kiện đóng modal
+  closeModalBtn.addEventListener("click", closeModal);
+  window.addEventListener("click", (event) => {
+    if (event.target === videoModal) closeModal();
+  });
 }
 
-// =========================================================================
-// THUẬT TOÁN ANTI UBLOCK ORIGIN ĐA TẦNG (CƠ BẢN -> TỐI ƯU -> TỐI ĐA)
-// =========================================================================
-async function runAntiAdBlockCheck() {
-  // Lớp 1: Kiểm tra nạp file ads.js local
-  if (window.__ADS_LOADED_SUCCESSFULLY__ !== 8888) {
-    triggerAdBlockWarning();
-    return;
-  }
-
-  // Lớp 2: Kiểm tra Thẻ Bẫy DOM Tĩnh (Dành cho uBlock Mức Cơ Bản & Tối Ưu)
-  const trapWrapper = document.getElementById('ads-banner-wrapper');
-  if (trapWrapper) {
-    const style = window.getComputedStyle(trapWrapper);
-    const isCssBlocked = 
-      style.getPropertyValue('display') === 'none' ||
-      style.getPropertyValue('visibility') === 'hidden' ||
-      style.getPropertyValue('opacity') === '0' ||
-      trapWrapper.offsetHeight === 0;
-
-    if (isCssBlocked) {
-      triggerAdBlockWarning();
-      return;
-    }
-  }
-
-  // Lớp 3: Kiểm tra Bẫy Pixel Ảnh (Bắt các bộ lọc Network Filter của uBlock)
-  const trapImg = document.getElementById('ads-pixel-trap');
-  if (trapImg) {
-    if (trapImg.complete && trapImg.naturalWidth === 0) {
-      triggerAdBlockWarning();
-      return;
-    }
-  }
-
-  // Lớp 4: Fetch kiểm tra mạng dự phòng
-  try {
-    await fetch('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js', {
-      method: 'HEAD',
-      mode: 'no-cors',
-      cache: 'no-cache'
-    });
-    hideAdBlockWarning();
-  } catch (error) {
-    triggerAdBlockWarning();
-  }
-}
-
-function triggerAdBlockWarning() {
-  isAdBlockActive = true;
-  if (adblockOverlay) {
-    adblockOverlay.style.display = "flex";
-    document.body.style.overflow = "hidden"; // Khóa cuộn trang khi bị chặn
-  }
-}
-
-function hideAdBlockWarning() {
-  if (window.__ADS_LOADED_SUCCESSFULLY__ === 8888) {
-    isAdBlockActive = false;
-    if (adblockOverlay) {
-      adblockOverlay.style.display = "none";
-      document.body.style.overflow = "auto";
-    }
-  }
-}
-
-function checkAdBlockAndReload() {
-  window.location.reload();
-}
-
-// 1. Render Danh mục Thể loại
+// 1. Render Danh sách Thể loại (Tag Cloud)
 function renderTagCloud() {
   const categorySet = new Set();
   videoData.forEach(video => {
@@ -116,7 +49,7 @@ function renderTagCloud() {
   `).join('');
 }
 
-// 2. Lọc danh sách video theo Tìm kiếm và Thể loại
+// 2. Lọc video theo danh mục & tìm kiếm
 function getFilteredVideos() {
   return videoData.filter(video => {
     const matchCategory = selectedCategory === "Tất cả" || 
@@ -127,7 +60,7 @@ function getFilteredVideos() {
   });
 }
 
-// 3. Render Lưới Video Grid
+// 3. Render Lưới Video
 function renderVideos(videos) {
   if (videos.length === 0) {
     videoGrid.innerHTML = `<p style="grid-column: 1/-1; text-align: center; padding: 2rem;">Không tìm thấy video phù hợp.</p>`;
@@ -161,15 +94,20 @@ function renderVideos(videos) {
   }).join('');
 }
 
-// 4. Trình phát Video Modal (Kiểm tra AdBlock trước khi phát)
-async function openPlayer(videoId) {
-  await runAntiAdBlockCheck();
-
-  if (isAdBlockActive || window.__ADS_LOADED_SUCCESSFULLY__ !== 8888) {
-    triggerAdBlockWarning();
-    return;
+// Function hỗ trợ phát video an toàn (Tránh lỗi Autoplay Uncaught Promise)
+function safePlay() {
+  const playPromise = videoElement.play();
+  if (playPromise !== undefined) {
+    playPromise.catch(() => {
+      // Nếu trình duyệt chặn phát âm thanh tự động, chuyển sang Muted rồi phát
+      videoElement.muted = true;
+      videoElement.play();
+    });
   }
+}
 
+// 4. Mở trình phát Video
+function openPlayer(videoId) {
   const video = videoData.find(v => v.id === videoId);
   if (!video) return;
 
@@ -177,9 +115,9 @@ async function openPlayer(videoId) {
   document.getElementById("modalDesc").textContent = video.description;
 
   const downloadBtn = document.getElementById("modalDownloadBtn");
-  const downloadTarget = video.downloadUrl || "#";
-  downloadBtn.href = downloadTarget;
+  downloadBtn.href = video.downloadUrl || "#";
 
+  // Hủy instance HLS cũ nếu đang chạy
   if (hlsInstance) {
     hlsInstance.destroy();
     hlsInstance = null;
@@ -193,35 +131,35 @@ async function openPlayer(videoId) {
       hlsInstance.loadSource(video.videoUrl);
       hlsInstance.attachMedia(videoElement);
       hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
-        videoElement.play();
+        safePlay();
       });
     } else if (videoElement.canPlayType('application/vnd.apple.mpegurl')) {
+      // Dành cho Safari / iOS
       videoElement.src = video.videoUrl;
-      videoElement.play();
+      safePlay();
     }
   } else {
     videoElement.src = video.videoUrl;
-    videoElement.play();
+    safePlay();
   }
 
   videoModal.style.display = "flex";
 }
 
+// 5. Đóng Modal & Dọn dẹp tài nguyên
 function closeModal() {
   videoModal.style.display = "none";
   videoElement.pause();
-  videoElement.src = "";
+  videoElement.removeAttribute('src'); // Xóa src để hủy tải ngầm
+  videoElement.load();
+
   if (hlsInstance) {
     hlsInstance.destroy();
     hlsInstance = null;
   }
 }
 
-window.onclick = function(event) {
-  if (event.target === videoModal) closeModal();
-};
-
-// 5. Phân trang
+// 6. Phân trang
 function renderPagination(totalItems) {
   const totalPages = Math.ceil(totalItems / ITEMS_PER_PAGE);
   pagination.innerHTML = "";
